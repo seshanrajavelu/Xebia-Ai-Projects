@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SQL Query Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e0e0e0;
+      padding: 40px 20px;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    h1 { font-size: 2rem; text-align: center; margin-bottom: 6px; color: #fff; }
+    .subtitle {
+      text-align: center; font-size: 0.85rem;
+      color: rgba(255,255,255,0.4); margin-bottom: 32px;
+    }
+
+    .ask-box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .input-row { display: flex; gap: 10px; }
+
+    textarea {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 0.95rem;
+      resize: none;
+      height: 60px;
+      outline: none;
+      font-family: inherit;
+      transition: border 0.3s;
+    }
+    textarea::placeholder { color: rgba(255,255,255,0.3); }
+    textarea:focus { border-color: #7c6af7; }
+
+    button {
+      padding: 0 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #7c6af7, #4834d4);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      height: 60px;
+    }
+    button:hover { opacity: 0.85; }
+
+    .examples {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(124,106,247,0.15);
+      border: 1px solid rgba(124,106,247,0.35);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      color: #b0a8ff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chip:hover { background: rgba(124,106,247,0.3); }
+
+    /* Result sections */
+    .result { display: flex; flex-direction: column; gap: 18px; }
+
+    .section {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 12px;
+    }
+
+    /* SQL block */
+    pre {
+      background: rgba(0,0,0,0.35);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #a8d8a8;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Answer */
+    .answer-text { font-size: 0.97rem; line-height: 1.7; color: #ddd; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      background: rgba(124,106,247,0.2);
+      color: #b0a8ff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #ccc;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+
+    .no-rows { color: rgba(255,255,255,0.35); font-size: 0.88rem; font-style: italic; }
+
+    /* Meta */
+    .meta {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.3);
+      margin-top: 6px;
+    }
+
+    /* Error */
+    .error-box {
+      background: rgba(255,80,80,0.1);
+      border-left: 4px solid #ff5252;
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #ff8a80;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🗄️ SQL Query Agent</h1>
+    <p class="subtitle">Ask questions in plain English — the agent writes and runs the SQL for you.</p>
+
+    <div class="ask-box">
+      <form method="POST" id="form">
+        <div class="input-row">
+          <textarea name="question" id="question" placeholder="Ask anything about the database..." required>{{ question }}</textarea>
+          <button type="submit">Ask</button>
+        </div>
+      </form>
+      <div class="examples">
+        <span class="chip" onclick="ask('How many customers are from Brazil?')">🇧🇷 Customers from Brazil</span>
+        <span class="chip" onclick="ask('Top 5 customers by total spend')">💰 Top 5 spenders</span>
+        <span class="chip" onclick="ask('What products are available?')">📦 List products</span>
+        <span class="chip" onclick="ask('Delete all customers')">🚫 Delete customers</span>
+        <span class="chip" onclick="ask('What is the weather today?')">❓ Out of scope</span>
+      </div>
+    </div>
+
+    {% if result %}
+      <div class="result">
+
+        {% if result.error and not result.sql %}
+          <div class="error-box">⚠️ {{ result.answer }}</div>
+
+        {% else %}
+          <!-- Answer -->
+          <div class="section">
+            <div class="section-title">💬 Answer</div>
+            <div class="answer-text">{{ result.answer }}</div>
+            <div class="meta">Attempts: {{ result.attempts }} / 3</div>
+          </div>
+
+          <!-- SQL -->
+          {% if result.sql %}
+          <div class="section">
+            <div class="section-title">🔍 SQL Executed</div>
+            <pre>{{ result.sql }}</pre>
+          </div>
+          {% endif %}
+
+          <!-- Results table -->
+          {% if result.rows %}
+          <div class="section">
+            <div class="section-title">📊 Results ({{ result.rows | length }} rows)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    {% for col in result.columns %}
+                      <th>{{ col }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in result.rows %}
+                    <tr>
+                      {% for col in result.columns %}
+                        <td>{{ row[col] }}</td>
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% elif not result.error %}
+            <div class="section">
+              <div class="section-title">📊 Results</div>
+              <p class="no-rows">No rows returned.</p>
+            </div>
+          {% endif %}
+
+          {% if result.error %}
+            <div class="error-box">⚠️ {{ result.error }}</div>
+          {% endif %}
+
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function ask(q) {
+      document.getElementById('question').value = q;
+      document.getElementById('form').submit();
+    }
+  </script>
+</body>
+</html>
